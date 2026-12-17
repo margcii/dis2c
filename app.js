@@ -143,7 +143,7 @@ function about() {
   header.innerHTML=`<div class="bar brand"><h1><img src="${asset('assets/mark.svg')}" alt="">dis2c</h1><span class="about-label">ABOUT</span></div>`;
   main.innerHTML=`<div class="about">
     <h1>Discussion to Connection</h1>
-    <p>dis2c 的基本逻辑和信息结构来自 <a href="https://www.are.na/" target="_blank" rel="noopener noreferrer">Are.na</a>。一份材料是一个 Block，收集材料的集合叫 Channel。点 Connect，就能把同一份材料收进不同的集合。</p>
+    <p>dis2c 沿用 <a href="https://www.are.na/" target="_blank" rel="noopener noreferrer">Are.na</a> 的逻辑和信息结构：每份材料是一个 Block，可通过 Connect 收进多个集合（Channel）。</p>
     <section class="about-talk">
       <h2>${icon('talks',21)} Discussion · 讨论成为关联</h2>
       <p>从 Block 或 Channel 直接发起讨论。回复时用 @ 带入另一份材料，后来的人就能从两份材料找到同一场对话。</p>
@@ -152,8 +152,12 @@ function about() {
     </section>
     <section>
       <h2>${icon('grid',20)} 图墙 · 沿着共同收录探索</h2>
-      <p>把 Channel 当作节点，把共同收录的图片放在两个节点之间。这让连接直接显现在图墙上。上下左右拖动，就能沿着一张图走进另一个集合。</p>
+      <p>Channel 是节点，共同收录的图片是连接。上下左右拖动，沿着一张图走进另一个集合。</p>
       <div class="about-wall"><span>城市的褶皱</span><img src="${asset('assets/arch.webp')}" alt="红砖之间"><span>形式与秩序</span></div>
+    </section>
+    <section>
+      <h2>${icon('down',20)} 长按滑选 · 快速收录</h2>
+      <p>轻点 Block 或 Channel 看详情。长按聚焦，左侧显示信息。按住下滑到「加入 Channel」，松开后选择集合。</p>
     </section>
   </div>`;
   footer.innerHTML=`<div class="enter">${btn('enter','进入图墙'+icon('next',17),'primary wide')}</div>`;
@@ -298,6 +302,7 @@ function follow(id) {
   header.innerHTML=titleBar('Discussion',followButton(t));
 }
 function render(scroll=0) {
+  cancelQuickConnect();
   const titles={about:'About',explore:'发现',following:'关注',profile:'我的主页',talks:'讨论',thread:'讨论',notices:'通知',material:item(view.id)?.title,search:'搜索'};
   $('#phone').dataset.page=view.page;
   if(main.classList.contains('exploring')) rememberWall();

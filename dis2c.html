@@ -263,6 +263,26 @@ label input,label textarea {color:var(--ink)}
 .about-wall img {width:63px;height:94px}
 .enter {padding:12px var(--pad)}
 .enter .primary {min-height:46px}
+@media(max-height:880px) {
+  .about {padding-top:14px}
+  .about section {margin-top:13px;padding-top:12px}
+  .about p {line-height:1.56;margin-top:6px}
+  .about-wall {margin-top:10px}
+  .about-wall span {width:80px;font-size:12px}
+  .about-wall img {width:54px;height:80px}
+}
+main [data-act^="material:"] {-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+main [data-act^="material:"] img {-webkit-user-drag:none}
+.quick {position:absolute;inset:0;z-index:4;background:#000c;touch-action:none;user-select:none}
+.quick-preview,.quick-info,.quick-add {position:absolute}
+.quick-preview {display:grid;place-items:center;background:#000;outline:1px solid #ffffffa8;overflow:hidden;container-type:inline-size}
+.quick-preview.hub {outline-color:white;text-align:center}
+.quick-preview img {height:100%;min-height:0;object-fit:contain}
+.quick-info {width:122px;display:grid;gap:5px;padding:11px;background:#181819f5;border:1px solid var(--line);box-shadow:0 3px 16px #0004}
+.quick-info strong {line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.quick-info .avatar {width:20px;height:20px}
+.quick-add {height:50px;border:1px solid var(--ink);background:#181819;font-size:14px;font-weight:600}
+.quick-add.armed,.quick-add:hover {background:var(--ink);color:var(--surface)}
 </style>
 </head>
 <body>
@@ -535,7 +555,7 @@ function about() {
   header.innerHTML=`<div class="bar brand"><h1><img src="${asset('assets/mark.svg')}" alt="">dis2c</h1><span class="about-label">ABOUT</span></div>`;
   main.innerHTML=`<div class="about">
     <h1>Discussion to Connection</h1>
-    <p>dis2c 的基本逻辑和信息结构来自 <a href="https://www.are.na/" target="_blank" rel="noopener noreferrer">Are.na</a>。一份材料是一个 Block，收集材料的集合叫 Channel。点 Connect，就能把同一份材料收进不同的集合。</p>
+    <p>dis2c 沿用 <a href="https://www.are.na/" target="_blank" rel="noopener noreferrer">Are.na</a> 的逻辑和信息结构：每份材料是一个 Block，可通过 Connect 收进多个集合（Channel）。</p>
     <section class="about-talk">
       <h2>${icon('talks',21)} Discussion · 讨论成为关联</h2>
       <p>从 Block 或 Channel 直接发起讨论。回复时用 @ 带入另一份材料，后来的人就能从两份材料找到同一场对话。</p>
@@ -544,8 +564,12 @@ function about() {
     </section>
     <section>
       <h2>${icon('grid',20)} 图墙 · 沿着共同收录探索</h2>
-      <p>把 Channel 当作节点，把共同收录的图片放在两个节点之间。这让连接直接显现在图墙上。上下左右拖动，就能沿着一张图走进另一个集合。</p>
+      <p>Channel 是节点，共同收录的图片是连接。上下左右拖动，沿着一张图走进另一个集合。</p>
       <div class="about-wall"><span>城市的褶皱</span><img src="${asset('assets/arch.webp')}" alt="红砖之间"><span>形式与秩序</span></div>
+    </section>
+    <section>
+      <h2>${icon('down',20)} 长按滑选 · 快速收录</h2>
+      <p>轻点 Block 或 Channel 看详情。长按聚焦，左侧显示信息。按住下滑到「加入 Channel」，松开后选择集合。</p>
     </section>
   </div>`;
   footer.innerHTML=`<div class="enter">${btn('enter','进入图墙'+icon('next',17),'primary wide')}</div>`;
@@ -690,6 +714,7 @@ function follow(id) {
   header.innerHTML=titleBar('Discussion',followButton(t));
 }
 function render(scroll=0) {
+  cancelQuickConnect();
   const titles={about:'About',explore:'发现',following:'关注',profile:'我的主页',talks:'讨论',thread:'讨论',notices:'通知',material:item(view.id)?.title,search:'搜索'};
   $('#phone').dataset.page=view.page;
   if(main.classList.contains('exploring')) rememberWall();
@@ -1165,5 +1190,130 @@ Object.assign(actions,{
   unquote:id=>{quotes.delete(id);quoteBar();compose()},
   target:id=>{upload.channel=id;showUpload()}
 });
+</script>
+<script>// 所有材料入口共用长按手势；选择集合与详情页的 Connect 共用同一套逻辑。
+const quick=document.createElement('div');
+quick.className='quick';
+quick.hidden=true;
+$('#phone').append(quick);
+let press, blockClick=false;
+
+function cancelQuickConnect() {
+  clearTimeout(press?.timer);
+  press=null;
+  quick.hidden=true;
+  quick.replaceChildren();
+}
+
+function showQuickConnect() {
+  const {target,x,y,pointer}=press;
+  if(!target.isConnected||!overlay.hidden)return cancelQuickConnect();
+  const b=item(target.dataset.act.split(':')[1]);
+  const channel=b.kind==='channel';
+  const count=channel?`${b.items.length} 个收录`:
+    `${state.channels.filter(c=>c.items.includes(b.id)).length} 个 Channel`;
+  const isTile=target.classList.contains('tile');
+  const rect=target.getBoundingClientRect();
+  const screen=$('#phone').getBoundingClientRect();
+  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+  // 靠近边缘时只移动浮层中的预览，为左侧信息和下方触控区留出空间。
+  const w=isTile?rect.width:140, h=isTile?rect.height:140;
+  const scale=Math.min(1,(screen.width-150)/w,(screen.height-100)/h);
+  const width=w*scale,height=h*scale;
+  const left=clamp(rect.left-screen.left+(rect.width-width)/2,138,screen.width-width-12);
+  const top=clamp(rect.top-screen.top+(rect.height-height)/2,16,screen.height-height-86);
+  const buttonWidth=Math.max(154,width);
+  const buttonX=clamp(x-screen.left-buttonWidth/2,8,screen.width-buttonWidth-8);
+  quick.innerHTML=`
+    <div class="quick-info">
+      <small>${channel?'Channel':'Block'}</small>
+      <strong>${esc(b.title)}</strong>
+      ${by(b.author)}<small>${count}</small>
+      <small class="discussion-label">${related(b.id).length} 场讨论</small>
+    </div>
+    <div class="quick-preview ${channel?'hub':''}" aria-hidden="true">
+      ${channel?`<span>${esc(b.title)}</span>`:preview(b)}
+    </div>
+    ${btn('connect:'+b.id,icon('plus',18)+'加入 Channel','quick-add')}`;
+  const [info,previewEl,action]=quick.children;
+  Object.assign(previewEl.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+  Object.assign(action.style,{left:buttonX+'px',top:(top+height+14)+'px',width:buttonWidth+'px'});
+  quick.hidden=false;
+  info.style.right=(screen.width-left+8)+'px';
+  info.style.top=clamp(top+(height-info.offsetHeight)/2,10,screen.height-info.offsetHeight-80)+'px';
+  press.action=action;
+  press.id=b.id;
+  blockClick=true;
+  target.setPointerCapture(pointer);
+}
+
+function overAction(e) {
+  const r=press.action.getBoundingClientRect();
+  return e.clientX>=r.left-6 && e.clientX<=r.right+6 &&
+    e.clientY>=r.top-6 && e.clientY<=r.bottom+6 && e.clientY>press.y+8;
+}
+
+document.addEventListener('pointerdown',e=>{
+  blockClick=false;
+  if(!e.isPrimary)return cancelQuickConnect();
+  if(!quick.hidden)return;
+  const target=e.target.closest('main [data-act^="material:"]');
+  if(!target||e.button!==0)return;
+  press={target,x:e.clientX,y:e.clientY,pointer:e.pointerId,timer:setTimeout(showQuickConnect,420)};
+},true);
+
+document.addEventListener('pointermove',e=>{
+  if(e.pointerId!==press?.pointer)return;
+  const moved=Math.hypot(e.clientX-press.x,e.clientY-press.y)>8;
+  if(!press.action) {
+    if(moved)cancelQuickConnect();
+    return;
+  }
+  e.stopPropagation();
+  press.moved ||= moved;
+  press.action.classList.toggle('armed',overAction(e));
+},true);
+
+document.addEventListener('pointerup',e=>{
+  if(e.pointerId!==press?.pointer)return;
+  clearTimeout(press.timer);
+  if(!press.action) {press=null;return}
+  const {id,moved}=press;
+  if(overAction(e)) {
+    cancelQuickConnect();
+    connect(id);
+  } else if(moved)cancelQuickConnect();
+  else press=null; // 原地松手也可以再点一次按钮。
+},true);
+
+// 浏览器在长按松手后可能再补发 click，不能让它打开详情或点穿选择浮窗。
+document.addEventListener('click',e=>{
+  if(blockClick && e.detail) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    blockClick=false;
+  }
+},true);
+quick.addEventListener('click',e=>{
+  const add=e.target.closest('.quick-add');
+  cancelQuickConnect();
+  if(add)connect(add.dataset.act.split(':')[1]);
+  e.stopPropagation();
+});
+main.addEventListener('touchmove',e=>{
+  if(press?.action && e.cancelable)e.preventDefault();
+},{passive:false});
+main.addEventListener('contextmenu',e=>{
+  if(press||!quick.hidden)e.preventDefault();
+});
+document.addEventListener('pointercancel',cancelQuickConnect);
+window.addEventListener('blur',cancelQuickConnect);
+window.addEventListener('resize',cancelQuickConnect);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!quick.hidden) {
+    e.stopImmediatePropagation();
+    cancelQuickConnect();
+  }
+},true);
 </script></body>
 </html>

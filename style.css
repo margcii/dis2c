@@ -253,3 +253,23 @@ label input,label textarea {color:var(--ink)}
 .about-wall img {width:63px;height:94px}
 .enter {padding:12px var(--pad)}
 .enter .primary {min-height:46px}
+@media(max-height:880px) {
+  .about {padding-top:14px}
+  .about section {margin-top:13px;padding-top:12px}
+  .about p {line-height:1.56;margin-top:6px}
+  .about-wall {margin-top:10px}
+  .about-wall span {width:80px;font-size:12px}
+  .about-wall img {width:54px;height:80px}
+}
+main [data-act^="material:"] {-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+main [data-act^="material:"] img {-webkit-user-drag:none}
+.quick {position:absolute;inset:0;z-index:4;background:#000c;touch-action:none;user-select:none}
+.quick-preview,.quick-info,.quick-add {position:absolute}
+.quick-preview {display:grid;place-items:center;background:#000;outline:1px solid #ffffffa8;overflow:hidden;container-type:inline-size}
+.quick-preview.hub {outline-color:white;text-align:center}
+.quick-preview img {height:100%;min-height:0;object-fit:contain}
+.quick-info {width:122px;display:grid;gap:5px;padding:11px;background:#181819f5;border:1px solid var(--line);box-shadow:0 3px 16px #0004}
+.quick-info strong {line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.quick-info .avatar {width:20px;height:20px}
+.quick-add {height:50px;border:1px solid var(--ink);background:#181819;font-size:14px;font-weight:600}
+.quick-add.armed,.quick-add:hover {background:var(--ink);color:var(--surface)}
