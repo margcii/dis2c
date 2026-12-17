@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <filter id="paper"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="3" stitchTiles="stitch"/></filter>
+    <ellipse id="e" cx="290" cy="241" rx="224" ry="72"/>
+  </defs>
+  <rect width="600" height="600" fill="#ede9da"/>
+  <g font-family="Arial, sans-serif" font-weight="bold" fill="#171814">
+    <text x="30" y="40" font-size="16">Studies in motion</text>
+    <text x="330" y="40" font-size="16">No. 03</text>
+    <text x="488" y="40" font-size="16">1964 / 08</text>
+    <text x="23" y="565" font-size="143" letter-spacing="-11">Forma</text>
+    <circle cx="537" cy="514" r="48" fill="#f14e22"/>
+  </g>
+  <g transform="translate(11 8) rotate(-35 290 241)" stroke="#141512" stroke-width="6" fill="none">
+    <use href="#e" transform="translate(0 -94) rotate(23 290 241)"/>
+    <use href="#e" transform="translate(0 -84) rotate(21 290 241)"/>
+    <use href="#e" transform="translate(0 -74) rotate(19 290 241)"/>
+    <use href="#e" transform="translate(0 -64) rotate(16 290 241)"/>
+    <use href="#e" transform="translate(0 -54) rotate(13 290 241)"/>
+    <use href="#e" transform="translate(0 -44) rotate(10 290 241)"/>
+    <use href="#e" transform="translate(0 -34) rotate(7 290 241)"/>
+    <use href="#e" transform="translate(0 -23) rotate(4 290 241)"/>
+    <use href="#e" transform="translate(0 -12) rotate(2 290 241)"/>
+    <use href="#e"/>
+    <use href="#e" transform="translate(0 12) rotate(-2 290 241)"/>
+    <use href="#e" transform="translate(0 23) rotate(-4 290 241)"/>
+    <use href="#e" transform="translate(0 34) rotate(-7 290 241)"/>
+    <use href="#e" transform="translate(0 44) rotate(-10 290 241)"/>
+    <use href="#e" transform="translate(0 54) rotate(-13 290 241)"/>
+    <use href="#e" transform="translate(0 64) rotate(-16 290 241)"/>
+    <use href="#e" transform="translate(0 74) rotate(-19 290 241)"/>
+    <use href="#e" transform="translate(0 84) rotate(-21 290 241)"/>
+    <use href="#e" transform="translate(0 94) rotate(-23 290 241)"/>
+  </g>
+  <rect width="600" height="600" filter="url(#paper)" opacity=".18"/>
+</svg>
